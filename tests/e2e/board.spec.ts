@@ -52,3 +52,24 @@ test("cards move with the keyboard", async ({ page }) => {
   await expect(refs(page, "To do").first()).toHaveText("WEB-2");
   await expect(refs(page, "To do").nth(1)).toHaveText("WEB-1");
 });
+
+test("a drag that ends at once doesn't freeze the board", async ({ page }) => {
+  // Pressed, moved and released before the page can redraw.
+  await card(page, "WEB-4").evaluate((element) => {
+    const { x, y } = element.getBoundingClientRect();
+    const fire = (type: string, target: EventTarget, clientX: number) =>
+      target.dispatchEvent(
+        new MouseEvent(type, { bubbles: true, cancelable: true, view: window, button: 0, clientX, clientY: y + 20 }),
+      );
+    fire("mousedown", element, x + 30);
+    fire("mousemove", document, x + 60);
+    fire("mouseup", document, x + 60);
+  });
+
+  // Someone else moves a card.
+  const projectId = page.url().split("/").pop();
+  const { tasks } = await (await page.request.get(`/api/projects/${projectId}/tasks`)).json();
+  const id = tasks.find((task: { title: string }) => task.title === "Task 5").id;
+  await page.request.post(`/api/tasks/${id}/move`, { data: { status: "in_review", beforeId: null } });
+  await expect(refs(page, "In review")).toHaveText(["WEB-5"]);
+});

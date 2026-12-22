@@ -7,6 +7,7 @@ import {
   MouseSensor,
   TouchSensor,
   closestCenter,
+  useDndContext,
   useDroppable,
   useSensor,
   useSensors,
@@ -25,7 +26,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { MessageSquare, Plus } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { cx } from "@/lib/cx";
 import { STATUSES, STATUS_LABEL, type Status } from "@/lib/constants";
 import { api, useProjectTasks, type TaskRow } from "./client";
@@ -189,11 +190,24 @@ export function Board({ projectId, tasks, readOnly }: { projectId: string; tasks
             </Column>
           ))}
         </div>
+        {drag && <LetGo onLost={() => setDrag(null)} />}
         <DragOverlay>{dragged && <Card task={dragged} lifted />}</DragOverlay>
       </DndContext>
       {creatingIn && <NewTask status={creatingIn} onClose={() => setCreatingIn(null)} />}
     </>
   );
+}
+
+/**
+ * dnd-kit reports no end for a drag that is over before the first redraw.
+ * Without this the board would hold the card, and ignore the server, until a reload.
+ */
+function LetGo({ onLost }: { onLost: () => void }) {
+  const isLost = useDndContext().active === null;
+  useEffect(() => {
+    if (isLost) onLost();
+  }, [isLost, onLost]);
+  return null;
 }
 
 function Column({
