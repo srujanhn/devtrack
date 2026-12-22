@@ -35,6 +35,8 @@ export const users = pgTable(
     passwordHash: text("password_hash"),
     /** Bumped to sign the user out of every device. */
     tokenVersion: integer("token_version").notNull().default(0),
+    /** Set only for people made by the demo button. They are deleted after this time. */
+    demoExpiresAt: timestamp("demo_expires_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("users_email_key").on(t.email)],
@@ -59,6 +61,8 @@ export const oauthAccounts = pgTable(
 export const teams = pgTable("teams", {
   id: id(),
   name: text("name").notNull(),
+  /** Set only for teams made by the demo button. They are deleted after this time. */
+  demoExpiresAt: timestamp("demo_expires_at", { withTimezone: true }),
   createdAt: createdAt(),
 });
 

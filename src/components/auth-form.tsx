@@ -29,14 +29,17 @@ export function AuthForm({
   next,
   problem,
   enabled,
+  demo,
 }: {
   mode: "login" | "register";
   next: string;
   problem?: string;
   enabled: Record<"google" | "github", boolean>;
+  demo: boolean;
 }) {
   const [error, setError] = useState(problem ?? "");
   const [busy, setBusy] = useState(false);
+  const [openingDemo, setOpeningDemo] = useState(false);
   const isLogin = mode === "login";
   const query = next === "/dashboard" ? "" : `?next=${encodeURIComponent(next)}`;
   const missing = PROVIDERS.filter(({ id }) => !enabled[id]);
@@ -44,6 +47,30 @@ export function AuthForm({
   return (
     <div className="w-full max-w-sm">
       <h1 className="text-2xl font-semibold tracking-tight">{isLogin ? "Sign in" : "Create your account"}</h1>
+      {demo && (
+        <div className="mt-6">
+          <Button
+            busy={openingDemo}
+            className="h-10 w-full"
+            onClick={async () => {
+              setOpeningDemo(true);
+              setError("");
+              try {
+                await api("/api/auth/demo", { method: "POST" });
+                location.assign("/dashboard");
+              } catch (problem) {
+                setError(messageOf(problem));
+                setOpeningDemo(false);
+              }
+            }}
+          >
+            Try the demo
+          </Button>
+          <p className="mt-2 text-center text-xs text-muted">
+            No sign-up. Your own sample team, deleted after a day.
+          </p>
+        </div>
+      )}
       <div className="mt-6 space-y-2">
         {PROVIDERS.map(({ id, label, Logo }) =>
           enabled[id] ? (

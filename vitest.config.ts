@@ -22,6 +22,7 @@ export default defineConfig({
             GOOGLE_CLIENT_SECRET: "google-secret",
             GITHUB_CLIENT_ID: "github-id",
             GITHUB_CLIENT_SECRET: "github-secret",
+            DEMO: "1",
           },
         },
       },

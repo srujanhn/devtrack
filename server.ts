@@ -6,6 +6,7 @@ import next from "next";
 import { db, getPool } from "@/db";
 import { env } from "@/lib/env";
 import { attachRealtime } from "@/realtime/server";
+import { deleteOldDemos } from "@/services/demo";
 
 const dev = process.env.NODE_ENV !== "production";
 
@@ -13,6 +14,7 @@ async function main() {
   loadEnvConfig(process.cwd(), dev);
   env(); // Stops here with a clear message when a setting is missing.
   await migrate(db(), { migrationsFolder: path.join(process.cwd(), "drizzle") });
+  await deleteOldDemos();
 
   const port = Number(process.env.PORT) || 3000;
   const server = createServer();

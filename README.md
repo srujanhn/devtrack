@@ -6,6 +6,8 @@ A task tracker for development teams: Kanban boards, deadlines, timesheets and r
 
 Built with Next.js 15, TypeScript, PostgreSQL and Socket.io.
 
+**[Open the live app](https://devtrack-app-a0lh.onrender.com)** and click **Try the demo**. No sign-up needed. The first visit after a quiet spell takes up to a minute, because the free server has to wake up.
+
 ![A project board in DevTrack](docs/board.jpg)
 
 ## What it does
@@ -72,6 +74,8 @@ Put the client ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 1. Create a free PostgreSQL database, for example on [Neon](https://neon.com), and copy its connection string.
 2. In [Render](https://render.com), choose **New, Blueprint** and pick this repository. `render.yaml` describes the app.
 3. Paste the connection string as `DATABASE_URL` when Render asks for it.
+
+Set `DEMO=1` to show a **Try the demo** button. Each visitor gets a sample team of their own, which is deleted after a day.
 
 Any other host that runs Docker works too. Set `DATABASE_URL`, `JWT_SECRET` and `APP_URL`.
 

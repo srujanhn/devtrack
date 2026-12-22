@@ -34,10 +34,17 @@ export async function userFromToken(token: string | undefined): Promise<SessionU
   }
   if (!id) return null;
   const [user] = await db()
-    .select({ id: users.id, name: users.name, email: users.email, tokenVersion: users.tokenVersion })
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      tokenVersion: users.tokenVersion,
+      demoExpiresAt: users.demoExpiresAt,
+    })
     .from(users)
     .where(eq(users.id, id));
   if (!user || user.tokenVersion !== version) return null;
+  if (user.demoExpiresAt && user.demoExpiresAt <= new Date()) return null;
   return { id: user.id, name: user.name, email: user.email };
 }
 

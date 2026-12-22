@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
 import { safeNext } from "@/lib/safe-next";
+import { demoEnabled } from "@/services/demo";
 import { enabledProviders } from "@/services/oauth";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -22,6 +23,7 @@ export default async function LoginPage({ searchParams }: Props) {
       next={safeNext(String(next ?? ""))}
       problem={PROBLEMS[String(error ?? "")]}
       enabled={enabledProviders()}
+      demo={demoEnabled()}
     />
   );
 }

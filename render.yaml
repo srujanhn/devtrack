@@ -12,6 +12,9 @@ services:
         sync: false
       - key: JWT_SECRET
         generateValue: true
+      # Shows the "Try the demo" button.
+      - key: DEMO
+        value: "1"
       # Optional sign-in methods. They can stay empty.
       - key: GOOGLE_CLIENT_ID
         sync: false

@@ -22,6 +22,7 @@ export default defineConfig({
       JWT_SECRET: "e2e-secret-that-is-long-enough-for-hs256",
       APP_URL: "http://localhost:3100",
       PORT: "3100",
+      DEMO: "1",
     },
   },
 });

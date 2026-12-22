@@ -13,6 +13,7 @@ const schema = z.object({
   GOOGLE_CLIENT_SECRET: optional,
   GITHUB_CLIENT_ID: optional,
   GITHUB_CLIENT_SECRET: optional,
+  DEMO: optional,
 });
 
 export type Env = z.infer<typeof schema>;

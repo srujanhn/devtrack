@@ -10,6 +10,7 @@ const SECTIONS: { title: string; items: string[] }[] = [
       "Your name and email address.",
       "Your password, if you set one, only as a one-way hash that can't be turned back into the password.",
       "If you sign in with Google or GitHub, the account number they give us. We read only your name and email from them, and we don't keep their access keys.",
+      "If you use the demo, a sample team with made-up people. It stops working after a day and is then deleted.",
       "What you and your team add: projects, tasks, comments, logged time and invites.",
     ],
   },
