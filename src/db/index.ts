@@ -14,7 +14,13 @@ const globals = globalThis as typeof globalThis & { __devtrackPool?: Pool };
 let instance: Db | undefined;
 
 export function getPool(): Pool {
-  globals.__devtrackPool ??= new Pool({ connectionString: env().DATABASE_URL, max: 10 });
+  if (!globals.__devtrackPool) {
+    const pool = new Pool({ connectionString: env().DATABASE_URL, max: 10 });
+    // Hosted databases close idle connections. The pool opens new ones by
+    // itself, but without a listener this event would stop the whole app.
+    pool.on("error", (error) => console.warn("An idle database connection closed:", error.message));
+    globals.__devtrackPool = pool;
+  }
   return globals.__devtrackPool;
 }
 
