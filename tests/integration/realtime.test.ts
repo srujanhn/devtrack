@@ -22,7 +22,7 @@ afterEach(() => open.splice(0).forEach((socket) => socket.close()));
 afterAll(() => io.close());
 
 function socketFor(who?: Person, headers: Record<string, string> = {}) {
-  const cookie = who ? { cookie: `other=1; ${SESSION_COOKIE}=${who.session}` } : {};
+  const cookie: Record<string, string> = who ? { cookie: `other=1; ${SESSION_COOKIE}=${who.session}` } : {};
   const socket = connect(url, { transports: ["websocket"], reconnection: false, extraHeaders: { ...cookie, ...headers } });
   open.push(socket);
   return new Promise<{ socket: Socket; events: [string, Record<string, unknown>][] }>((resolve, reject) => {

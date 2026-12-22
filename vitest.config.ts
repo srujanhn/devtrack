@@ -11,6 +11,8 @@ export default defineConfig({
         test: {
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
+          // Password hashing is slow on purpose, and slower still on a busy machine.
+          testTimeout: 30_000,
           globalSetup: "tests/integration/global-setup.ts",
           env: {
             DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgres://devtrack:devtrack@localhost:5432/devtrack_test",
