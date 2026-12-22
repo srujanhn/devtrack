@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo } from "@/components/shell";
 import { PriorityIcon, StatusIcon, TaskRef } from "@/components/task-bits";
@@ -17,6 +18,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
       <main className="flex flex-col bg-surface px-6 py-8 sm:px-12">
         <Logo />
         <div className="flex flex-1 items-center justify-center py-10">{children}</div>
+        <Link href="/privacy" className="self-start text-sm text-muted underline underline-offset-4">
+          Privacy
+        </Link>
       </main>
       <aside className="hidden flex-col justify-center overflow-hidden border-l pl-14 lg:flex">
         <p className="max-w-md text-3xl leading-tight font-semibold tracking-tight text-balance">
