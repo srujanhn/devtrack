@@ -69,7 +69,10 @@ Put the client ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
 ## Put it online
 
-`render.yaml` describes the app and its database for [Render](https://render.com). In Render, choose **New, Blueprint** and pick this repository.
+1. Create a free PostgreSQL database, for example on [Neon](https://neon.com), and copy its connection string.
+2. In [Render](https://render.com), choose **New, Blueprint** and pick this repository. `render.yaml` describes the app.
+3. Paste the connection string as `DATABASE_URL` when Render asks for it.
+
 Any other host that runs Docker works too. Set `DATABASE_URL`, `JWT_SECRET` and `APP_URL`.
 
 Live updates and login limits are kept in memory, so run one copy of the app. For more than one, add the
