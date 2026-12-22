@@ -6,12 +6,15 @@ import {
   KeyboardSensor,
   MouseSensor,
   TouchSensor,
-  closestCorners,
+  closestCenter,
   useDroppable,
   useSensor,
   useSensors,
+  type ClientRect,
+  type CollisionDetection,
   type DragEndEvent,
   type DragOverEvent,
+  type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -39,6 +42,29 @@ const toColumns = (tasks: TaskRow[]) =>
     STATUSES.map((status) => [status, tasks.filter((task) => task.status === status).map((task) => task.id)]),
   ) as Columns;
 
+/** The column under this x position, or the nearest one when it's in a gap. */
+function columnAt(x: number, rects: Map<string | number, ClientRect>): Status | undefined {
+  const distance = (status: Status) => {
+    const rect = rects.get(status);
+    return rect ? Math.max(rect.left - x, x - rect.right, 0) : Infinity;
+  };
+  return STATUSES.reduce((best, status) => (distance(status) < distance(best) ? status : best));
+}
+
+const middle = (rect: ClientRect) => rect.left + rect.width / 2;
+
+/** Left and right go to the next column. Up and down move within one. */
+const moveByKey: KeyboardCoordinateGetter = (event, args) => {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.code];
+  if (!step) return sortableKeyboardCoordinates(event, args);
+  event.preventDefault();
+  const { collisionRect, droppableRects } = args.context;
+  if (!collisionRect) return;
+  const current = columnAt(middle(collisionRect), droppableRects);
+  const target = current && droppableRects.get(STATUSES[STATUSES.indexOf(current) + step] ?? current);
+  return target && { x: target.left + (target.width - collisionRect.width) / 2, y: target.top };
+};
+
 export function Board({ projectId, tasks, readOnly }: { projectId: string; tasks: TaskRow[]; readOnly: boolean }) {
   const { mutate } = useProjectTasks(projectId);
   const { fail } = useWorkspace();
@@ -57,11 +83,23 @@ export function Board({ projectId, tasks, readOnly }: { projectId: string; tasks
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
     useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
+      coordinateGetter: moveByKey,
       // Enter opens the card, so only Space picks it up.
       keyboardCodes: { start: ["Space"], cancel: ["Escape"], end: ["Space", "Enter"] },
     }),
   );
+
+  // First the column, then the nearest card in it. Comparing every card at once
+  // would pick a neighbour's card over an empty column.
+  const findTarget: CollisionDetection = (args) => {
+    const x = args.pointerCoordinates?.x ?? middle(args.collisionRect);
+    const column = columnAt(x, args.droppableRects);
+    if (!column) return [];
+    const inColumn = (id: string) => columns[column].includes(id);
+    const cards = args.droppableContainers.filter(({ id }) => inColumn(String(id)));
+    const list = args.droppableContainers.filter(({ id }) => id === column);
+    return closestCenter({ ...args, droppableContainers: cards.length > 0 ? cards : list });
+  };
 
   function onDragOver({ active, over }: DragOverEvent) {
     if (!over || !drag) return;
@@ -71,13 +109,16 @@ export function Board({ projectId, tasks, readOnly }: { projectId: string; tasks
     const to = columnOf(drag.columns, overId);
     if (!from || !to || from === to) return;
     const target = drag.columns[to];
-    const index = target.indexOf(overId);
+    const overIndex = target.indexOf(overId);
+    const top = active.rect.current.translated?.top ?? 0;
+    const isBelow = top > over.rect.top + over.rect.height / 2;
+    const index = overIndex === -1 ? target.length : overIndex + (isBelow ? 1 : 0);
     setDrag({
       id,
       columns: {
         ...drag.columns,
         [from]: drag.columns[from].filter((item) => item !== id),
-        [to]: index === -1 ? [...target, id] : [...target.slice(0, index), id, ...target.slice(index)],
+        [to]: [...target.slice(0, index), id, ...target.slice(index)],
       },
     });
   }
@@ -123,7 +164,7 @@ export function Board({ projectId, tasks, readOnly }: { projectId: string; tasks
       <DndContext
         id={dndId}
         sensors={sensors}
-        collisionDetection={closestCorners}
+        collisionDetection={findTarget}
         onDragStart={({ active }) => setDrag({ id: String(active.id), columns: toColumns(tasks) })}
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}
