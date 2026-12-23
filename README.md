@@ -6,7 +6,7 @@ A task tracker for development teams: Kanban boards, deadlines, timesheets and r
 
 Built with Next.js 15, TypeScript, PostgreSQL and Socket.io.
 
-**[Open the live app](https://devtrack-app-a0lh.onrender.com)** and click **Try the demo**. No sign-up needed. The first visit after a quiet spell takes up to a minute, because the free server has to wake up.
+**[Open the live app](https://devtrack-app.up.railway.app)** and click **Try the demo**. No sign-up needed.
 
 ![A project board in DevTrack](docs/board.jpg)
 
